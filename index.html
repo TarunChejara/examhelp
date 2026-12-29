@@ -10,90 +10,76 @@
   <div class="container">
     <header class="top-bar">
       <h1>ExamHelp</h1>
+      <button type="button" class="icon-btn" id="gearBtn" aria-label="Settings" title="Adjustments & Format">⚙</button>
     </header>
-
-    <!-- Simple Step Guide -->
-    <section class="guide-strip">
-      <div class="guide-bubble" id="guideText">
-        Step 1: Tap below to pick your image from Gallery or Files.
-      </div>
-    </section>
 
     <!-- STEP 1: Upload -->
     <section class="card" id="uploadCard">
-      <div class="card-head">
-        <h2>1. Upload Image</h2>
-      </div>
-      <label class="upload-zone" for="fileInput">
-        <strong>Tap to choose an image</strong>
-        <span>JPG, JPEG, PNG, WEBP, BMP</span>
+      <label class="upload-zone" for="fileInput" id="uploadZone">
+        <strong id="uploadTitle">Tap to choose an image</strong>
+        <span id="uploadSub">JPG, JPEG, PNG, WEBP, BMP</span>
         <input type="file" id="fileInput" accept="image/*" />
       </label>
-    </section>
 
-    <!-- STEP 2: Optional Crop + Rotate -->
-    <section class="card hidden" id="cropCard">
-      <div class="card-head">
-        <h2>2. Crop Image <span class="muted-tag">(Optional)</span></h2>
-        <div class="head-actions">
-          <button type="button" class="chip-btn" id="rotateBtn">↻ Rotate 90°</button>
+      <!-- Small compact bar shown after image is loaded -->
+      <div class="file-bar hidden" id="fileBar">
+        <span class="file-name" id="fileNameLabel">image.jpg</span>
+        <div class="file-bar-actions">
+          <button type="button" class="chip-btn" id="openCropBtn">✂ Crop</button>
+          <button type="button" class="chip-btn" id="changeFileBtn">Change</button>
         </div>
-      </div>
-
-      <div class="ratio-row">
-        <button type="button" class="chip-btn active" id="ratioFreeBtn">Free Crop</button>
-        <button type="button" class="chip-btn" id="ratioPhotoBtn">Lock Photo Ratio</button>
-      </div>
-
-      <div class="crop-stage" id="cropStage">
-        <canvas id="cropCanvas"></canvas>
-      </div>
-
-      <div class="actions">
-        <button type="button" class="btn btn-secondary" id="skipCropBtn">Skip Crop</button>
-        <button type="button" class="btn btn-primary" id="applyCropBtn">Crop &amp; Continue</button>
       </div>
     </section>
 
-    <!-- STEP 3: Choose Document Type + Gear Icon -->
-    <section class="card hidden" id="presetCard">
+    <!-- STEP 2: Choose Document Type (appears smoothly after upload) -->
+    <section class="card hidden" id="mainCard">
       <div class="card-head">
-        <h2>3. Choose Document Type</h2>
-        <div class="head-actions">
-          <button type="button" class="icon-btn" id="recropBtn" title="Re-crop image">✂ Re-crop</button>
-          <button type="button" class="icon-btn" id="gearBtn" aria-label="Settings" title="Adjustments & Format">⚙</button>
-        </div>
+        <h2>Document Type</h2>
+        <span class="badge hidden" id="readyBadge">Ready</span>
       </div>
 
       <div class="presets" id="presetGrid"></div>
+
+      <div class="status-line" id="statusLine"></div>
 
       <div class="actions">
         <button type="button" class="btn btn-secondary" id="previewBtn" disabled>Preview</button>
         <button type="button" class="btn btn-primary" id="downloadBtn" disabled>Download</button>
       </div>
-
-      <div class="status-line" id="statusLine"></div>
     </section>
   </div>
 
-  <!-- Info Modal (for "i" button) -->
-  <div class="modal hidden" id="infoModal" role="dialog" aria-modal="true">
-    <div class="modal-backdrop" data-close="infoModal"></div>
-    <div class="modal-box">
+  <!-- Optional Crop Modal (quiet, compact popup—only opens when user taps ✂ Crop) -->
+  <div class="modal hidden" id="cropModal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="cropModal"></div>
+    <div class="modal-box modal-crop">
       <div class="modal-head">
-        <h3 id="infoTitle">Document Specs</h3>
-        <button type="button" class="icon-btn" data-close="infoModal">✕</button>
+        <h3>Crop &amp; Rotate</h3>
+        <button type="button" class="icon-btn" data-close="cropModal">✕</button>
       </div>
-      <div class="modal-body" id="infoBody"></div>
+      <div class="modal-body">
+        <div class="crop-toolbar">
+          <button type="button" class="chip-btn active" id="ratioFreeBtn">Free</button>
+          <button type="button" class="chip-btn" id="ratioPhotoBtn">Photo Ratio</button>
+          <button type="button" class="chip-btn" id="rotateBtn">↻ Rotate 90°</button>
+        </div>
+        <div class="crop-stage">
+          <canvas id="cropCanvas"></canvas>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" data-close="cropModal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="applyCropBtn">Apply Crop</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Gear Settings Modal -->
+  <!-- Gear Settings Modal (hidden until user taps ⚙) -->
   <div class="modal hidden" id="gearModal" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close="gearModal"></div>
     <div class="modal-box">
       <div class="modal-head">
-        <h3>Adjustments &amp; Format</h3>
+        <h3>Settings</h3>
         <button type="button" class="icon-btn" data-close="gearModal">✕</button>
       </div>
       <div class="modal-body">
@@ -128,7 +114,7 @@
           <button type="button" class="chip-btn" data-format="webp">WEBP</button>
           <button type="button" class="chip-btn" data-format="pdf">PDF</button>
         </div>
-        <p class="tiny-note">JPG is recommended for exam portals (exact KB lock &amp; 200 DPI applied automatically).</p>
+        <p class="tiny-note">JPG automatically locks exam KB size and sets 200 DPI metadata.</p>
 
         <div class="actions">
           <button type="button" class="btn btn-secondary" id="resetSettingsBtn">Reset</button>
@@ -138,21 +124,33 @@
     </div>
   </div>
 
-  <!-- Preview Modal -->
+  <!-- Info Modal (for "i" button on each preset) -->
+  <div class="modal hidden" id="infoModal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="infoModal"></div>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="infoTitle">Document Specs</h3>
+        <button type="button" class="icon-btn" data-close="infoModal">✕</button>
+      </div>
+      <div class="modal-body" id="infoBody"></div>
+    </div>
+  </div>
+
+  <!-- Preview Modal (hidden until user taps Preview) -->
   <div class="modal hidden" id="previewModal" role="dialog" aria-modal="true">
     <div class="modal-backdrop" data-close="previewModal"></div>
-    <div class="modal-box modal-preview">
+    <div class="modal-box">
       <div class="modal-head">
-        <h3 id="previewTitle">Final Preview</h3>
+        <h3 id="previewTitle">Preview</h3>
         <button type="button" class="icon-btn" data-close="previewModal">✕</button>
       </div>
-      <div class="modal-body preview-body">
+      <div class="modal-body">
         <div class="preview-frame">
           <img id="previewImg" alt="Final processed preview" />
         </div>
         <div class="preview-meta" id="previewMeta">—</div>
         <div class="actions">
-          <button type="button" class="btn btn-secondary" data-close="previewModal">Close / Edit</button>
+          <button type="button" class="btn btn-secondary" data-close="previewModal">Close</button>
           <button type="button" class="btn btn-primary" id="modalDownloadBtn">Download</button>
         </div>
       </div>
