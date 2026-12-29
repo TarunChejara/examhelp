@@ -3,510 +3,162 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ExamHelp — Exam Photo, Signature, Thumb & Declaration Formatter</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --border: #334155;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 20px 14px 48px;
-    }
-
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    header h1 {
-      margin: 0 0 6px;
-      font-size: 1.75rem;
-      letter-spacing: -0.02em;
-    }
-    header p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-    .badge {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      background: rgba(34, 197, 94, 0.14);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .step-title {
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      margin: 0 0 12px;
-    }
-
-    .presets {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-      gap: 10px;
-    }
-
-    .preset-btn {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .preset-btn:hover { border-color: var(--accent); }
-    .preset-btn.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-    }
-    .preset-name {
-      display: block;
-      font-weight: 600;
-      font-size: 0.95rem;
-      margin-bottom: 3px;
-    }
-    .preset-meta {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .upload-zone {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 2px dashed var(--border);
-      border-radius: 12px;
-      padding: 26px 16px;
-      text-align: center;
-      cursor: pointer;
-      background: var(--card-2);
-      transition: border-color 0.15s;
-    }
-    .upload-zone:hover { border-color: var(--accent); }
-    .upload-zone input { display: none; }
-    .upload-zone strong { font-size: 1rem; margin-bottom: 4px; }
-    .upload-zone span { font-size: 0.85rem; color: var(--muted); }
-
-    .sliders {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-    .slider-group label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.88rem;
-      margin-bottom: 6px;
-      color: #e2e8f0;
-    }
-    .slider-group input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-    }
-
-    .preview-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      align-items: start;
-    }
-    .preview-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-    }
-    .preview-box h3 {
-      margin: 0 0 10px;
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .preview-box img, .preview-box canvas {
-      max-width: 100%;
-      max-height: 240px;
-      border-radius: 6px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      object-fit: contain;
-    }
-    .stats {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-    }
-    .stats.ok { color: #86efac; }
-    .stats.warn { color: #fcd34d; }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .btn {
-      flex: 1;
-      min-width: 160px;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, opacity 0.15s;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #082f49;
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-secondary {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-secondary:hover { border-color: var(--accent); }
-
-    .hidden { display: none; }
-
-    footer {
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 22px;
-    }
-  </style>
+  <title>ExamHelp</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>ExamHelp Formatter</h1>
-      <p>Fix "too dark" errors, resize pixels, and lock exact KB size for exam forms.</p>
-      <span class="badge">Runs locally in your browser &bull; No image is uploaded to any server</span>
+    <header class="top-bar">
+      <h1>ExamHelp</h1>
     </header>
 
-    <section class="card">
-      <h2 class="step-title">1. Choose Document Type</h2>
-      <div class="presets" id="presetGrid"></div>
+    <!-- Simple Step Guide -->
+    <section class="guide-strip">
+      <div class="guide-bubble" id="guideText">
+        Step 1: Tap below to pick your image from Gallery or Files.
+      </div>
     </section>
 
-    <section class="card">
-      <h2 class="step-title">2. Select Your Image</h2>
+    <!-- STEP 1: Upload -->
+    <section class="card" id="uploadCard">
+      <div class="card-head">
+        <h2>1. Upload Image</h2>
+      </div>
       <label class="upload-zone" for="fileInput">
-        <strong>Tap to choose an image from Gallery or Files</strong>
-        <span>Supports JPG, JPEG, PNG, WEBP &amp; BMP</span>
+        <strong>Tap to choose an image</strong>
+        <span>JPG, JPEG, PNG, WEBP, BMP</span>
         <input type="file" id="fileInput" accept="image/*" />
       </label>
+    </section>
 
-      <div class="sliders">
+    <!-- STEP 2: Optional Crop + Rotate -->
+    <section class="card hidden" id="cropCard">
+      <div class="card-head">
+        <h2>2. Crop Image <span class="muted-tag">(Optional)</span></h2>
+        <div class="head-actions">
+          <button type="button" class="chip-btn" id="rotateBtn">↻ Rotate 90°</button>
+        </div>
+      </div>
+
+      <div class="ratio-row">
+        <button type="button" class="chip-btn active" id="ratioFreeBtn">Free Crop</button>
+        <button type="button" class="chip-btn" id="ratioPhotoBtn">Lock Photo Ratio</button>
+      </div>
+
+      <div class="crop-stage" id="cropStage">
+        <canvas id="cropCanvas"></canvas>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" id="skipCropBtn">Skip Crop</button>
+        <button type="button" class="btn btn-primary" id="applyCropBtn">Crop &amp; Continue</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: Choose Document Type + Gear Icon -->
+    <section class="card hidden" id="presetCard">
+      <div class="card-head">
+        <h2>3. Choose Document Type</h2>
+        <div class="head-actions">
+          <button type="button" class="icon-btn" id="recropBtn" title="Re-crop image">✂ Re-crop</button>
+          <button type="button" class="icon-btn" id="gearBtn" aria-label="Settings" title="Adjustments & Format">⚙</button>
+        </div>
+      </div>
+
+      <div class="presets" id="presetGrid"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-secondary" id="previewBtn" disabled>Preview</button>
+        <button type="button" class="btn btn-primary" id="downloadBtn" disabled>Download</button>
+      </div>
+
+      <div class="status-line" id="statusLine"></div>
+    </section>
+  </div>
+
+  <!-- Info Modal (for "i" button) -->
+  <div class="modal hidden" id="infoModal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="infoModal"></div>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="infoTitle">Document Specs</h3>
+        <button type="button" class="icon-btn" data-close="infoModal">✕</button>
+      </div>
+      <div class="modal-body" id="infoBody"></div>
+    </div>
+  </div>
+
+  <!-- Gear Settings Modal -->
+  <div class="modal hidden" id="gearModal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="gearModal"></div>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Adjustments &amp; Format</h3>
+        <button type="button" class="icon-btn" data-close="gearModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-label">Quick Fix</div>
+        <div class="chip-grid" id="fixGrid">
+          <button type="button" class="chip-btn active" data-fix="auto">Auto</button>
+          <button type="button" class="chip-btn" data-fix="dark">Too Dark</button>
+          <button type="button" class="chip-btn" data-fix="light">Too Light</button>
+          <button type="button" class="chip-btn" data-fix="white">Clean White BG</button>
+        </div>
+
         <div class="slider-group">
           <label for="brightnessRange">
             <span>Brightness</span>
             <span id="brightnessVal">150%</span>
           </label>
-          <input type="range" id="brightnessRange" min="70" max="220" step="5" value="150" />
+          <input type="range" id="brightnessRange" min="60" max="220" step="5" value="150" />
         </div>
+
         <div class="slider-group">
           <label for="contrastRange">
             <span>Contrast</span>
             <span id="contrastVal">200%</span>
           </label>
-          <input type="range" id="contrastRange" min="80" max="260" step="5" value="200" />
+          <input type="range" id="contrastRange" min="80" max="280" step="5" value="200" />
+        </div>
+
+        <div class="setting-label">Output Format</div>
+        <div class="chip-grid" id="formatGrid">
+          <button type="button" class="chip-btn active" data-format="jpg">JPG (Default)</button>
+          <button type="button" class="chip-btn" data-format="png">PNG</button>
+          <button type="button" class="chip-btn" data-format="webp">WEBP</button>
+          <button type="button" class="chip-btn" data-format="pdf">PDF</button>
+        </div>
+        <p class="tiny-note">JPG is recommended for exam portals (exact KB lock &amp; 200 DPI applied automatically).</p>
+
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" id="resetSettingsBtn">Reset</button>
+          <button type="button" class="btn btn-primary" data-close="gearModal">Done</button>
         </div>
       </div>
-    </section>
-
-    <section class="card hidden" id="previewSection">
-      <h2 class="step-title">3. Preview &amp; Download</h2>
-      <div class="preview-grid">
-        <div class="preview-box">
-          <h3>Original Image</h3>
-          <img id="origPreview" alt="Original preview" />
-          <div class="stats" id="origStats">—</div>
-        </div>
-        <div class="preview-box">
-          <h3>Formatted Output</h3>
-          <canvas id="outCanvas"></canvas>
-          <div class="stats" id="outStats">—</div>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="btn btn-secondary" id="resetBtn" type="button">Reset Sliders</button>
-        <button class="btn btn-primary" id="downloadBtn" type="button" disabled>Download Final JPG</button>
-      </div>
-    </section>
-
-    <footer>
-      Built for students &bull; Works offline once loaded &bull; Open source on GitHub
-    </footer>
+    </div>
   </div>
 
-  <script>
-    const PRESETS = [
-      {
-        id: "sign",
-        name: "Signature",
-        suffix: "_sign_final.jpg",
-        width: 140,
-        height: 60,
-        minBytes: 11000,    // ~10.7 KB
-        maxBytes: 19000,    // ~18.5 KB
-        targetBytes: 14500, // ~14.2 KB
-        brightness: 150,
-        contrast: 200
-      },
-      {
-        id: "thumb",
-        name: "Left Thumb Impression",
-        suffix: "_thumb_final.jpg",
-        width: 240,
-        height: 240,
-        minBytes: 22000,    // ~21.5 KB
-        maxBytes: 48000,    // ~46.8 KB
-        targetBytes: 32000, // ~31.2 KB
-        brightness: 135,
-        contrast: 160
-      },
-      {
-        id: "declaration",
-        name: "Hand-written Declaration",
-        suffix: "_declaration_final.jpg",
-        width: 800,
-        height: 400,
-        minBytes: 52000,    // ~50.8 KB
-        maxBytes: 96000,    // ~93.7 KB
-        targetBytes: 70000, // ~68.3 KB
-        brightness: 145,
-        contrast: 190
-      },
-      {
-        id: "photo",
-        name: "Photograph (Passport)",
-        suffix: "_photo_final.jpg",
-        width: 200,
-        height: 230,
-        minBytes: 22000,    // ~21.5 KB
-        maxBytes: 48000,    // ~46.8 KB
-        targetBytes: 32000, // ~31.2 KB
-        brightness: 100,
-        contrast: 105
-      }
-    ];
+  <!-- Preview Modal -->
+  <div class="modal hidden" id="previewModal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="previewModal"></div>
+    <div class="modal-box modal-preview">
+      <div class="modal-head">
+        <h3 id="previewTitle">Final Preview</h3>
+        <button type="button" class="icon-btn" data-close="previewModal">✕</button>
+      </div>
+      <div class="modal-body preview-body">
+        <div class="preview-frame">
+          <img id="previewImg" alt="Final processed preview" />
+        </div>
+        <div class="preview-meta" id="previewMeta">—</div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" data-close="previewModal">Close / Edit</button>
+          <button type="button" class="btn btn-primary" id="modalDownloadBtn">Download</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    let activePreset = PRESETS[0];
-    let loadedImage = null;
-    let origFileName = "exam_image";
-    let origFileSize = 0;
-    let finalBlob = null;
-
-    const presetGrid = document.getElementById("presetGrid");
-    const fileInput = document.getElementById("fileInput");
-    const brightnessRange = document.getElementById("brightnessRange");
-    const contrastRange = document.getElementById("contrastRange");
-    const brightnessVal = document.getElementById("brightnessVal");
-    const contrastVal = document.getElementById("contrastVal");
-    const previewSection = document.getElementById("previewSection");
-    const origPreview = document.getElementById("origPreview");
-    const origStats = document.getElementById("origStats");
-    const outCanvas = document.getElementById("outCanvas");
-    const outStats = document.getElementById("outStats");
-    const resetBtn = document.getElementById("resetBtn");
-    const downloadBtn = document.getElementById("downloadBtn");
-
-    function renderPresets() {
-      presetGrid.innerHTML = "";
-      PRESETS.forEach((p) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "preset-btn" + (p.id === activePreset.id ? " active" : "");
-        const minKB = Math.floor(p.minBytes / 1024);
-        const maxKB = Math.ceil(p.maxBytes / 1024);
-        btn.innerHTML = `
-          <span class="preset-name">${p.name}</span>
-          <span class="preset-meta">${p.width}&times;${p.height} px &bull; ${minKB}–${maxKB} KB</span>
-        `;
-        btn.addEventListener("click", () => {
-          activePreset = p;
-          applyPresetSliders();
-          renderPresets();
-          if (loadedImage) processImage();
-        });
-        presetGrid.appendChild(btn);
-      });
-    }
-
-    function applyPresetSliders() {
-      brightnessRange.value = activePreset.brightness;
-      contrastRange.value = activePreset.contrast;
-      brightnessVal.textContent = `${activePreset.brightness}%`;
-      contrastVal.textContent = `${activePreset.contrast}%`;
-    }
-
-    function canvasToJpegBlob(canvas, quality) {
-      return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), "image/jpeg", quality);
-      });
-    }
-
-    // Pad JPEG bytes safely with a COM (0xFFFE) comment segment so clean white scans meet min KB
-    async function padJpegToTarget(blob, targetBytes) {
-      const buf = new Uint8Array(await blob.arrayBuffer());
-      if (buf.length >= targetBytes || buf.length < 4) return blob;
-
-      const padLen = targetBytes - buf.length - 4;
-      if (padLen <= 0) return blob;
-
-      const segLen = padLen + 2;
-      const comment = new Uint8Array(4 + padLen);
-      comment[0] = 0xff;
-      comment[1] = 0xfe;
-      comment[2] = (segLen >> 8) & 0xff;
-      comment[3] = segLen & 0xff;
-      comment.fill(0x20, 4); // ASCII spaces
-
-      const out = new Uint8Array(buf.length + comment.length);
-      out.set(buf.subarray(0, buf.length - 2), 0);
-      out.set(comment, buf.length - 2);
-      out.set(buf.subarray(buf.length - 2), buf.length - 2 + comment.length);
-
-      return new Blob([out], { type: "image/jpeg" });
-    }
-
-    async function processImage() {
-      if (!loadedImage) return;
-
-      const { width, height, minBytes, maxBytes, targetBytes } = activePreset;
-      const b = brightnessRange.value;
-      const c = contrastRange.value;
-
-      outCanvas.width = width;
-      outCanvas.height = height;
-      const ctx = outCanvas.getContext("2d");
-
-      // White background first in case input has transparency
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.filter = `brightness(${b}%) contrast(${c}%)`;
-      ctx.drawImage(loadedImage, 0, 0, width, height);
-      ctx.filter = "none";
-
-      // Find highest JPEG quality under maxBytes
-      let blob = null;
-      for (let q = 0.95; q >= 0.2; q -= 0.05) {
-        blob = await canvasToJpegBlob(outCanvas, Number(q.toFixed(2)));
-        if (blob && blob.size <= maxBytes) break;
-      }
-
-      if (!blob) return;
-
-      if (blob.size < minBytes) {
-        blob = await padJpegToTarget(blob, targetBytes);
-      }
-
-      finalBlob = blob;
-      const sizeKB = (blob.size / 1024).toFixed(1);
-      const inRange = blob.size >= minBytes && blob.size <= maxBytes;
-
-      outStats.textContent = `${width} × ${height} px • ${sizeKB} KB`;
-      outStats.className = "stats " + (inRange ? "ok" : "warn");
-      downloadBtn.disabled = false;
-    }
-
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      origFileName = file.name.replace(/\.[^.]+$/, "");
-      origFileSize = file.size;
-
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          loadedImage = img;
-          origPreview.src = ev.target.result;
-          origStats.textContent = `${img.naturalWidth} × ${img.naturalHeight} px • ${(origFileSize / 1024).toFixed(1)} KB`;
-          previewSection.classList.remove("hidden");
-          processImage();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    brightnessRange.addEventListener("input", () => {
-      brightnessVal.textContent = `${brightnessRange.value}%`;
-      if (loadedImage) processImage();
-    });
-
-    contrastRange.addEventListener("input", () => {
-      contrastVal.textContent = `${contrastRange.value}%`;
-      if (loadedImage) processImage();
-    });
-
-    resetBtn.addEventListener("click", () => {
-      applyPresetSliders();
-      if (loadedImage) processImage();
-    });
-
-    downloadBtn.addEventListener("click", () => {
-      if (!finalBlob) return;
-      const url = URL.createObjectURL(finalBlob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = origFileName + activePreset.suffix;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-
-    renderPresets();
-    applyPresetSliders();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
